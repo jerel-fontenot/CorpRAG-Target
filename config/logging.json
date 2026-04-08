@@ -1,0 +1,42 @@
+{
+    "version": 1,
+    "disable_existing_loggers": false,
+    "formatters": {
+        "standard": {
+            "format": "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S"
+        },
+        "detailed": {
+            "format": "%(asctime)s [%(levelname)s] %(name)s:%(module)s:%(lineno)d - %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S"
+        }
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "level": "TRACE",
+            "formatter": "standard",
+            "stream": "ext://sys.stdout"
+        },
+        "file_rotating": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "level": "TRACE",
+            "formatter": "detailed",
+            "filename": "corprag_system.log",
+            "maxBytes": 10485760,
+            "backupCount": 5,
+            "encoding": "utf8"
+        }
+    },
+    "loggers": {
+        "corprag": {
+            "level": "TRACE",
+            "handlers": ["console", "file_rotating"],
+            "propagate": false
+        }
+    },
+    "root": {
+        "level": "INFO",
+        "handlers": ["console", "file_rotating"]
+    }
+}
