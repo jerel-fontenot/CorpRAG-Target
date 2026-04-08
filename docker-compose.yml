@@ -1,0 +1,39 @@
+# ALGORITHM SUMMARY:
+# Orchestrates the target architecture into a single, cohesive deployment stack.
+# 1. 'ollama' Service: Runs the inference engine on the host's CPU, mapping a volume 
+#    so downloaded models survive container restarts.
+# 2. 'corprag-api' Service: Builds our FastAPI application, maps the LanceDB volume 
+#    for zero-copy disk reads, and overrides the config via environment variables 
+#    to communicate with the Ollama container over the internal Docker network.
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: corprag-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  corprag-api:
+    build: .
+    container_name: corprag-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Inject the internal Docker network URL for Ollama
+      - OLLAMA_HOST=http://ollama:11434
+      - LANCEDB_PATH=/app/data/lancedb
+    volumes:
+      # Persist LanceDB data and logs outside the container for survivability
+      - corprag_data:/app/data
+      - corprag_logs:/app/logs
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_data:
+  corprag_data:
+  corprag_logs:
